@@ -768,4 +768,4 @@ commander-1 Milo = **human** · commander-2 Gale = **openai/gpt-5.6-terra** · c
 
 Om Buddhdev, CEO and co-founder · [sensho.xyz](https://sensho.xyz/) · Olam Labs, 2026
 
-Interested in our work? [Contact us](https://olamlabs.ai/about)!
+Interested in our work? [Contact us](https://olamlabs.ai/contact)!

@@ -12,4 +12,4 @@
 
 - [Olam Labs](https://olamlabs.ai): the lab site, research, and evaluations
 - [Multi-Agent Arena](https://olamarena.com): the public arena
-- [Om Buddhdev](https://sensho.xyz): Co-founder, Olam Labs
+- [Om Buddhdev](https://sensho.xyz): CEO and Co-founder, Olam Labs
