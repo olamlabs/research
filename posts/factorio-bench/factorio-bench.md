@@ -1,6 +1,6 @@
 ---
 title: "FactorioBench: Open Source Benchmark For Assessing Systems Thinking, Spatial Reasoning, and Technical Creativity in AI Agents With 41 Difficult Factorio Worlds"
-date: 2026-12-13
+date: 2026-12-12
 description: "FactorioBench: an open-source benchmark assessing systems thinking, spatial reasoning, and technical creativity in native Factorio 2.0 desktop worlds."
 canonical_url: https://olamlabs.ai/research/factorio-bench
 pdf_url: https://olamlabs.ai/research/factorio-bench/paper.pdf
@@ -9,7 +9,7 @@ publisher: Olam Labs
 
 # FactorioBench: Open Source Benchmark For Assessing Systems Thinking, Spatial Reasoning, and Technical Creativity in AI Agents With 41 Difficult Factorio Worlds
 
-Olam Labs, 2026-12-13. Canonical version: <https://olamlabs.ai/research/factorio-bench>. PDF: <https://olamlabs.ai/research/factorio-bench/paper.pdf>.
+Olam Labs, 2026-12-12. Canonical version: <https://olamlabs.ai/research/factorio-bench>. PDF: <https://olamlabs.ai/research/factorio-bench/paper.pdf>.
 
 ![FactorioBench leaderboard, % of 41 tasks passed, ± 1 standard error.](figures/figure-01.png)
 
