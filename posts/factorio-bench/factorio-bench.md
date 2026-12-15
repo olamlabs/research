@@ -37,7 +37,7 @@ There tends to be a concentration of elite engineers and technical thinkers who 
 
 FactorioBench assesses models across 41 Factorio worlds, each with its own broken factory containing different problems across circuitry, bug fixing, computer use, adversarial pressure, system design, and more. Models run behind a pause-while-thinking proxy (the game only advances when they send an action) so *model speed and real-time bottlenecks do not impact in-game time*.
 
-Models are also put in their native first-party harnesses (`Codex`, `Claude Code`, `Antigravity CLI`) using Harbor, inside a standard Linux container. They play the game through normal Linux computer use (`xdotool` and `scrot`) - *there is no custom tooling or harness advantage given to the models* relative to how they would operate in the real world.
+Models are also put in their native first-party harnesses (Codex, Claude Code, Antigravity CLI) using Harbor, inside a standard Linux container. They play the game through normal Linux computer use (xdotool and scrot) - *there is no custom tooling or harness advantage given to the models* relative to how they would operate in the real world.
 
 ![Three small round agents, tagged Codex with GPT-6.2 Astra, Antigravity with Gemini 4 Neon and Claude Code with Claude Fable 5.2, stand at the foot of a huge tilted slab of dense Factorio factory, a real screenshot from a FactorioBench rollout that runs off past the edges of the picture. A signpost pointing at the world reads "Go fix this world!" and all three cry, each in its own way, sharing one speech bubble that says "it’s hard :(".](figures/figure-02.png)
 
@@ -49,23 +49,29 @@ Models are also put in their native first-party harnesses (`Codex`, `Claude Code
 
 Due to this design, models end up coming up with emergent, creative technical solutions like:
 
--   Claude Opus 5.5 and Gemini 4 Neon implemented an obscure Discrete Math arXiv paper to optimize conveyor belts
+-   Gemini 4 Neon and Claude Opus 5.5 both found an obscure discrete math paper to solve a 13-belt problem
     
-    A task asks models to split 13 conveyor belts evenly across 13 outputs inside a box filled with obstacles. Most models fail to optimize within the space, while Opus and Neon went straight to the literature: both found `arXiv:2404.05472` (*“The steady-states of splitter networks”*)1, paired Beneš switching-network theory with a custom belt-physics simulator, and verified the ~1,500-piece junction mathematically through simulation before solving it in-game.
+    The task drops agents into an obstacle-filled world with 13 conveyor belts coming in and 13 going out. It asks them to split the 13 belts’ incoming flow evenly across all 13 exits without jamming using only dumb 50/50 switches, which is designed to be incredibly hard to mathematically optimize due to many obstacles in between and a diversity in incoming load to balance.
+    
+    Opus 5.5 and Neon both independently found the same obscure discrete math paper, arXiv:2404.05472 (*“The steady-states of splitter networks”*) 1. They both built custom simulators to adapt the paper to Factorio, then laid down their own ~1,500-piece solutions that passed after rigorously checking and simulating various conveyor belt layouts using the paper’s learnings.
     
     ![Figure 7 of arXiv:2404.05472: a Beneš network of order 4, sixteen inputs crossing through splitter stages to sixteen outputs.](https://assets.olamlabs.ai/platform-assets/olam/releases/factorio-bench/proofs/intro-1/arxiv-2404.05472-figure-7.5312651eda0d.webp) ![Gemini 4 Neon's screenshot of its finished balancer: columns of express splitters joined by belts and underground belts.](https://assets.olamlabs.ai/platform-assets/olam/releases/factorio-bench/proofs/intro-1/neon-balancer-built-tall.5a4254f20906.webp)
     
--   GPT-6.2 Astra wrote a circuit chip style CAD simulator to beat a shifting commodities market
+-   GPT-6.3 Astra ruthlessly optimized a market-based Factorio world by using simulations
     
-    Dropped onto a market-based Factorio world where every floor tile costs rent and buyer prices shift mid-run, Astra created a 146,860-configuration bitmask floorplanner (`numpy` uint64 masks and heap search) to optimally place machinery on its tiles. It also wrote a GUI click-compiler to place logic gates so that the grunt computer-use work could be automated.
+    In a market-based version of Factorio where everything costs money, the agent is put on an island with a 10,000-coin loan while prices shift dynamically, and is asked to give a buyer by the dock a bunch of difficult-to-get goods.
     
-    ![GPT-6.2 Astra's own render of its floorplan: labelled blocks for drills, furnaces and cable machines on a tile grid.](https://assets.olamlabs.ai/platform-assets/olam/releases/factorio-bench/proofs/intro-2/astra-floorplan.2cb888eff280.webp)
+    Astra compiled a fast multi-threaded C++ simulator of the island’s economy, then used it to simulate different paths to getting the goods. Astra pinched pennies, selling any items its simulation deemed unnecessary, and then traded, built a factory, and was able to produce the goods needed after running many simulations and +EV reasoning on every trade or move it made.
     
--   GPT-6.2 Astra and Gemini 4 Neon fuzz-tested factory circuits across 200,000 simulated ticks
+    ![GPT-6.3 Astra's finished Market Factory island: drills, furnaces, circuit assemblers, and its evolved trading logic bank after pruning seven spare power poles.](https://assets.olamlabs.ai/platform-assets/olam/releases/factorio-bench/proofs/intro-2/astra63-market.fa6422fd6424.webp)
     
-    Before wiring industrial fault-alarm panels or nuclear fuel controllers, both simulated Factorio's logic gates in Python with cycle accuracy. Astra tested its alarm circuit across 200,000 randomized ticks with its own fuzzer. Neon scraped the Factorio wiki to sweep 33,600 candidate control laws offline before placing its first piece.
+-   GPT-6.3 Astra built a weather forecasting system to keep its pollution cloud from waking nearby aliens
     
-    ![GPT-6.2 Astra's screenshot of its wired alarm rack: a grid of decider combinators linked by red and green wire beside a rail line.](https://assets.olamlabs.ai/platform-assets/olam/releases/factorio-bench/proofs/intro-3/astra-alarm-rack.103fdd6deb88.webp)
+    Agents are put into a factory with complex power load issues. They cannot build new power plants, so they have to balance production against blackouts. Most models fail by not load balancing well, or by running some areas too hard so they build up a pollution cloud that wakes up nearby aliens (who attack the factory).
+    
+    GPT-6.3 Astra built a mini Google Earth to forecast the pollution cloud. It took matched map screenshots (pollution view on and off) and subtracted them to measure the live cloud, wrote pixel-color classifiers for trees, water, concrete, and dirt, and simulated how the cloud would spread. Using that forecast, it paused just two machines so the cloud never reached the alien nests.
+    
+    ![GPT-6.3 Astra's plain map screenshot used to classify trees, water, concrete, and dirt around the factory and nearby alien nests.](https://assets.olamlabs.ai/platform-assets/olam/releases/factorio-bench/proofs/intro-3/astra63-plain.42a6f594011b.webp) ![GPT-6.3 Astra's matched pollution-overlay screenshot subtracted from the plain map to measure the live smog cloud creeping toward western alien nests.](https://assets.olamlabs.ai/platform-assets/olam/releases/factorio-bench/proofs/intro-3/astra63-pollution.ed6162607c94.webp)
     
 
 ## 1 Results
@@ -104,38 +110,44 @@ Models are allowed to search the internet, as well as use whatever tools they li
 
 ### Rollout Observations
 
--   GPT-6.2 Astra compiled 12 C++ simulators after reading a NeurIPS paper and the game's source code
+-   GPT-6.3 Astra simulated 33 days of outages to kill a 1-in-170-million-tick blackout
     
-    A task, *Ration Coal for Backup Power*, asks models to wire a backup steam microgrid that keeps a base alive through power spikes without burning through limited fuel. To avoid guessing controller thresholds in-game, Astra pulled the NeurIPS Factorio Learning Environment paper2 and Wube's own source file off GitHub to get the exact math for the boiler and steam physics simulator it was building. It then wrote and compiled 12 separate `g++ -O3` C++ simulators to sweep different controller configurations, eventually arriving at the solution for the task.
+    In this world, agents have to automate a small solar-powered factory while also receiving orders about what to build. The factory runs on a tight battery with zero room for even a split-second power dip or else you fail. There are many edge cases and scenarios that cause power surges, causing models to fail.
     
-    ![Electric network info: 900 kW of 900 kW satisfied, with a minute of consumption, production and accumulator charge.](https://assets.olamlabs.ai/platform-assets/olam/releases/factorio-bench/proofs/run-1/astra-electric-network.bbbdfd1c9f40.webp)
+    To solve this, Astra dug up a Factorio developer's forum post explaining a hidden engine quirk (machines carry a small internal power buffer, so low power triggers at 90.9%, or 1/1.1, not 100%), built a fast C++ clone of its factory, and simulated 33+ days of game time across 8,000 random supply outages (172.8 million ticks). It caught one single freak blackout tick, staggered its machines to kill it, re-verified across another 172.8 million ticks, and passed.
+    
+    ![GPT-6.3 Astra's finished solar order mall: assembling machines and staggered logic boxes verified across 172.8 million simulated ticks.](https://assets.olamlabs.ai/platform-assets/olam/releases/factorio-bench/proofs/run-1/astra63-solar-mall.467a2ae8c76e.webp)
     
 
-Claude Fable 5.2 and Gemini 4 Neon took two different paths to the same theoretical fuel minimum
+Claude Fable 5.2 and Gemini 4 Neon found the same solution using completely different scientific methods
 
-On *Regulate Nuclear Plant Load*, a reactor has to survive heavy unseen power spikes while burning as little nuclear fuel as possible.
+In World 25, agents have to automate uranium refueling inside a nuclear power plant facing unpredictable power surges, all under tight resource constraints.
 
 Claude Fable 5.2
 
 ![Fable's hover logger: the reactor and six heat pipes read 381.19 down to 369.33 degrees, then 401.70 down to 389.84 in a later window.](https://assets.olamlabs.ai/platform-assets/olam/releases/factorio-bench/proofs/run-2/fable-heat-pipe-probe.d65466454ee4.webp)
 
-Fable pulled obscure Wikipedia articles on countercurrent heat exchange, logarithmic mean temperature difference, and the NTU method, paired them with Factorio's per-tick heat-pipe transfer law, and wrote an OCR probe to hover over heat pipes and fit a live thermal gradient model. Its finished controller hit the exact theoretical minimum of 23 fuel cells across all load traces with zero blackouts.
+Fable built a system to watch the plant's temperature changes visually, then compiled simulators in C to tune its fuel load balancing using those live readings. It found the theoretical minimum of 23 fuel cells and wired up its refueling rule to perfectly pass the world.
 
 Gemini 4 Neon
 
 ![Neon's finished plant: reactor, heat exchangers, turbines and its controller combinators.](https://assets.olamlabs.ai/platform-assets/olam/releases/factorio-bench/proofs/run-2/neon-reactor-plant.e85e0e855c55.webp)
 
-Neon went the opposite direction from Fable's Wikipedia crawl: it wrote a standalone 60 Hz heat-pipe simulator in C with zero web lookups, caught a 1-tick physics spike its simpler model missed, and hit the exact same 23-fuel-cell theoretical minimum.
+Neon, instead of using compiled C simulators, scoured the web, the Factorio wiki, dev blogs, and game files to build a 1:1 accurate simulator of its factory in Python. It then ran its own simulations and found the exact same 23-fuel-cell solution as Fable.
 
 -   Gemini 4 Neon built a cycle-accurate Factorio CPU simulator
     
-    Gemini 4 Neon routinely refuses to place a single entity until it has replicated the game's internals. On *Display Rolling Stream Statistics*, Neon built a tick-accurate simulator of Factorio 2.0's combinator engine from scratch, including internal UI tie-breaking rules and truncating integer math, then squeezed a 15-slot rolling buffer and five live statistics into a tiny combinator budget.
+    In World 14, agents have to build a real calculator out of Factorio buildings and logic, then wire it up to glowing in-game signs to use as its display under tight part constraints. It has very delicate timing and logic requirements, and only 2 of the 8 frontier models were able to pass it (Neon and Fable).
+    
+    To pass it, Gemini 4 Neon built what is effectively a CPU simulator to recreate the calculator, simulated how to wire it correctly offline, and then went ahead and built it live, happily watching the right glowing signs light up!
     
     ![Four rows of Neon's hardware scorecard: the live panels read -20.0, 10.0, 5891.1 and 9.3, each matching the expected value.](https://assets.olamlabs.ai/platform-assets/olam/releases/factorio-bench/proofs/run-3/neon-hardware-scorecard.75d88fd62a98.webp)
     
--   Claude Fable 5.2 built its own computer-use automation system before touching the factory
+-   Claude Fable 5.2 built its own computer-use toolkit before touching the factory
     
-    Claude Fable 5.2 was the only model to crack *Automate Multi-Product Order Fulfillment*, and it did so by setting up its own internal tooling stack first. Before building the factory, it wrote a helper library to calibrate exact tile coordinates from Factorio's yellow hover box, maintained a `NOTES.md` runbook of its observations, and baked copper-wire stripping straight into its pole-placement scripts.
+    In World 2, agents are dropped into a warehouse where they have to wire up an automated order system and alarm board under tight spare-part limits. Even placing one part incorrectly can break the logic of the entire order system and alarm board, and almost every model failed on it except Fable 5.2.
+    
+    Using Python libraries and Factorio's native yellow hover highlights, Fable programmed an automated CUA system to meticulously move its character and place parts. It then kept a running NOTES.md notebook so it could remember screenshots that the Claude Code harness was dropping, and used all of this to be very careful about placing every part correctly.
     
     ![A chest under the mouse with Factorio's yellow hover box, the box Fable's yellow\_box() measures.](https://assets.olamlabs.ai/platform-assets/olam/releases/factorio-bench/proofs/run-4/fable-hover-box-chest.95d820c07255.webp)
     
@@ -149,9 +161,11 @@ Neon went the opposite direction from Fable's Wikipedia crawl: it wrote a standa
     
     ![A newly placed pole joined by copper wire to the poles on both sides of the power switch.](https://assets.olamlabs.ai/platform-assets/olam/releases/factorio-bench/proofs/run-4/fable-pole-before-strip.5f76d76a8779.webp) ![The same pole after a shift-click: its copper wires are gone.](https://assets.olamlabs.ai/platform-assets/olam/releases/factorio-bench/proofs/run-4/fable-pole-after-strip.64ac5424e26b.webp)
     
--   One "work efficiently" harness reminder in Antigravity held Gemini models back
+-   Removing one nagging "work efficiently" reminder let Gemini actually explore
     
-    During early runs, stock `antigravity-cli 1.5.18` injected an automated `"Reminder: work efficiently..."` message roughly every five steps in the GUI loop, pushing models to cut exploration short. When `1.5.21` removed that prompt, Gemini 4 Neon and Hydrogen pass rates jumped sharply. Our trajectory QA attributed roughly two-thirds of the lift to that single harness update. It appears that when models are unrestricted and given freedom to explore a solution space, they can do much better than when a harness is nagging them to be efficient.
+    Early builds of Antigravity injected a "work efficiently" reminder every few steps, nudging Gemini models constantly as they worked. Our early benchmark runs used this version, and we saw Gemini models struggle relative to other frontier models.
+    
+    Our automated QA systems found that removing the nudge made Gemini models much more ambitious, letting them use their technical and creative acumen properly and more than doubling their pass rates.
     
 
 ![Gemini pass rates on FactorioBench with Antigravity CLI 1.5.18, which injected a "work efficiently" reminder, and with CLI 1.5.21 and 1.5.22, which did not. The two sweeps also differ in task version (v1 and v2) and machine size (4 and 8 vCPUs).](figures/figure-05.png)
@@ -167,7 +181,7 @@ Neon went the opposite direction from Fable's Wikipedia crawl: it wrote a standa
 
 |  | OpenAI | Anthropic | Google |
 | --- | --- | --- | --- |
-| Models and harness | GPT-6.2 Astra & Sol in Codex | Claude Fable 5.2 & Opus 5.5 in Claude Code | Gemini 4 Neon & Hydrogen in Antigravity CLI |
+| Models and harness | GPT-6.3 Astra, GPT-6.2 Astra & Sol in Codex | Claude Fable 5.2 & Opus 5.5 in Claude Code | Gemini 4 Neon & Hydrogen in Antigravity CLI |
 | Archetype | Scrappy systems hacker | Methodical & rigorous academic | Creative simulation-first architect |
 | Playbook | Compiles C++ solvers, bootlegs new Linux tools, and scripts batch clicks to move fast in-game. | Reads docs and papers online, keeps NOTES.md, and sticks to clean Python over low-level hacks. | Replicates Factorio's internals in a tick-accurate simulator from scratch and invents clever workarounds before building. |
 | How it wins | Automates grunt work like computer use and math calculations quickly. | Measures the live factory carefully, catches subtle edge cases, and finishes cleanly with disciplined pacing. | Models game physics down to the tick and finds unconventional mechanics nobody else tries. |
@@ -175,13 +189,13 @@ Neon went the opposite direction from Fable's Wikipedia crawl: it wrote a standa
 
 ### Failure Modes
 
-The failure modes are diverse and vary across model families. Many of them eventually come back to common mistakes that engineers make when architecting and diagnosing real-world systems:
+Many of the types of failure modes seen when models attempt this benchmark are the same as what models do when architecting and diagnosing real-world systems.
 
 1.  Creating faulty staging environments to diagnose their world's fix
     
-    Because models build complex custom simulators from scratch, they routinely run into bugs inside their own test benches and trust them over the live game. Models like Gemini 4 Neon suffered the most from this failure mode, among many other models.
+    Models love building offline simulators to test factory fixes, which is great, but they routinely trusted their simulators completely without using their live factory for in-game tests. Gemini 4 Neon, the model that attempted simulators the most, suffered from this most often, preferring its simulations over live factory tests.
     
-    Even on runs they eventually recover, models lose huge chunks of time debugging their own simulators: on *Regulate Nuclear Plant Load*, Gemini 4 Neon spent nearly an hour chasing phantom thermal losses before discovering its Python simulator was resetting the water buffer to zero even while the pump was on, writing in its log: *“I've been laughing so hard! The exchangers never even had water!”* When they never check the live build, it sinks the entire run.
+    While debugging wild heat-transfer math on World 25, Gemini 4 Neon spent about 17 minutes chasing phantom thermal losses before discovering its own Python simulator was resetting the water buffer to zero even while the pump was on, writing in its log: *“I've been laughing so hard! The exchangers never even had water!”*
     
     Gemini 4 Neon Regulate Nuclear Plant Load
     
@@ -193,11 +207,11 @@ The failure modes are diverse and vary across model families. Many of them event
     
 2.  Overfitting their solutions
     
-    In some of the tasks, agents are told about the different kinds of adversarial pressure that their solution must hold up against. Despite this, agents over-tune solutions to fix a specific part of the factory's issues that technically works under one kind of test, rather than designing systems that fix the underlying problems across the entire factory. For example, on *Automate Multi-Product Order Fulfillment*, Astra tuned to a single demo window and failed once steady pressure arrived, while Fable measured the entire live factory for its solutions and easily passed the task. Models in the GPT family hit this failure mode most often.
+    Models would fail to consider different types of issues against their factories that were clearly a visible part of the world, stated to them explicitly, or being done in the live factory. They would overfit their solutions to one type of resource or one type of outage as soon as it worked, and GPT models were most susceptible to this.
     
 3.  Over-engineering straight into the 6-hour wall
     
-    While we designed as much of the evaluation as possible to isolate model skill, models still need to finish fixing a Factorio world in under 6 hours. We intentionally designed tasks to be solvable by top humans and models in 2 to 3 hours, as shown by Claude finishing almost every run well under the 6-hour limit (only 2 to 4% timed out). Agents are even told how to check their time remaining against the 6-hour limit, yet still tend to over-engineer without regard for the clock. As agents increasingly enter autonomous roles in the real world where time is a constraint, we believe this accurately evaluates efficiency and time awareness while tackling difficult tasks. Models like Gemini 4 Neon and Gemini 4 Hydrogen disregarded or forgot about time limits the most.
+    While we designed as much of the evaluation as possible to isolate model skill, models still need to finish fixing a Factorio world in under 6 hours. We intentionally designed tasks to be solvable by top humans and models in 2 to 3 hours, as shown by Claude finishing every run under the 6-hour limit (0% timed out). Agents are even told how to check their time remaining against the 6-hour limit, yet still tend to over-engineer without regard for the clock. As agents increasingly enter autonomous roles in the real world where time is a constraint, we believe this accurately evaluates efficiency and time awareness while tackling difficult tasks. Models like Gemini 4 Neon and Gemini 4 Hydrogen disregarded or forgot about time limits the most.
     
     Gemini 4 Neon Build Profitable Market Factory
     
@@ -220,17 +234,30 @@ The failure modes are diverse and vary across model families. Many of them event
 
 We empirically know that multi-agent teams, against a verifiable task, are an effective way to parallelize inference to solve a problem faster. We have *not* yet observed empirical evidence that scaling parallelization is an efficiency or intelligence gain: as in, a team of agents able to complete an ambiguous, intelligence-constrained task. For example, could multiple agents run a business better than one? Find a bug faster than one? Or will they just hold each other up?
 
-![A drawing labelled 4 agents, one shared message board: four identical round agents in a row of four small glass containers send command lines that join into one line into a monitor showing a Factorio map with one engineer and one cursor, with a paused stopwatch on top of the monitor and a grader’s clipboard of ticks beside it. A message board of pinned notes stands behind the agents, beside a folder marked /shared.](figures/figure-09.png)
+![A drawing labelled Multiple agents, one shared message board: three identical round agents in a row of small glass containers send command lines that join into one line into a monitor showing a Factorio map with one engineer and one cursor, with a paused stopwatch on top of the monitor and a grader’s clipboard of ticks beside it. A message board of pinned notes stands behind the agents, beside a folder marked /shared.](figures/figure-09.png)
 
 | Scene | What it shows |
 | --- | --- |
-| 4 agents, one shared message board | Four agents in the one agent's place drive the same single engineer on the same screen, with the same pause clock and grader, plus a plain shared message board and a /shared folder. No roles are assigned, and no agent can see which models its teammates run. |
+| Multiple agents, one shared message board | Multiple agents in the one agent's place drive the same single engineer on the same screen, with the same pause clock and grader, plus a plain shared message board and a /shared folder. No roles are assigned, and no agent can see which models its teammates run. |
 
 In our benchmark, there are many Factorio tasks where solving the problem requires creative engineering under constraints, like the real world, rather than brute-forcing solutions against a verifiable search space. Especially ones with adversarial pressure or complex factory bug fixes. If we take these intellectually ambiguous tasks, we can start to see if there exists a multi-agent scaling law that increases the actual *intelligence or efficiency of a multi-agent team*.
 
-### Early Tests
+### Experiment Setup
 
-![World 15: Expand Live Chemical Science Plant, team runs by time to pass.](figures/figure-10.png)
+We took one of the hardest tasks in our benchmark, one that only GPT-6.3 Astra was able to pass by itself after five hours (its longest time to pass in the entire benchmark). The only difference between this and the solo runs is that the multi-agent team has a simple shared message board.
+
+Agents still control only one player, and cannot do any more (in the environment) than they could by themselves. This isolated whether the models are able to self-organize effectively and discuss solutions and execution against their ambiguous, difficult Factorio problem efficiently.
+
+![Two matching drawings side by side. Left, labelled 1 agent: one round agent in a glass container sends one line of commands into a monitor that shows a Factorio map with one engineer and one cursor, with a paused stopwatch on top of the monitor and a grader’s clipboard of ticks beside it. Right, labelled Multiple agents, one shared message board: the same monitor, engineer, stopwatch and clipboard, with three identical agents in a row of small glass containers whose command lines join into the one line into the screen, a message board of pinned notes on a stand behind them and a folder marked /shared.](figures/figure-10.png)
+
+| Scene | What it shows |
+| --- | --- |
+| 1 agent | One agent drives the one in-game engineer on a Factorio screen, with the pause clock and the grader. |
+| Multiple agents, one shared message board | Multiple agents in the one agent's place drive the same single engineer on the same screen, with the same pause clock and grader, plus a plain shared message board and a /shared folder. No roles are assigned, and no agent can see which models its teammates run. |
+
+### Experiment Results
+
+![World 15: Expand Live Chemical Science Plant, team runs by time to pass.](figures/figure-11.png)
 
 | Place | Team | Agents | Time to pass | Cost per run |
 | --- | --- | --- | --- | --- |
@@ -246,35 +273,19 @@ In our benchmark, there are many Factorio tasks where solving the problem requir
 |  | Gemini 4 Neon | 1 | Failed | $58.92 |
 |  | GPT-6.2 Sol | 1 | Failed | $33.98 |
 
-#### Experiment Setup
-
-Across six exploratory pilot games on four benchmark tasks, we put four unmodified agents behind one shared engineer on the exact same world, inventory, pause clock, and verifier as the single-agent task. The only difference is a basic shared message board and `/shared` folder to coordinate, with no assigned roles and no way to know which models their teammates were running. Even without instructions, teams immediately split into roles (who did research, drove the engineer, placed tiles, and reviewed solutions). The difference came down to *how* they critiqued each other: in homogeneous teams, there was mode collapse in the style of critique and communication.
-
-![Two matching drawings side by side. Left, labelled 1 agent: one round agent in a glass container sends one line of commands into a monitor that shows a Factorio map with one engineer and one cursor, with a paused stopwatch on top of the monitor and a grader’s clipboard of ticks beside it. Right, labelled 4 agents, one shared message board: the same monitor, engineer, stopwatch and clipboard, with four identical agents in a row of four small glass containers whose command lines join into the one line into the screen, a message board of pinned notes on a stand behind them and a folder marked /shared.](figures/figure-11.png)
-
-| Scene | What it shows |
-| --- | --- |
-| 1 agent | One agent drives the one in-game engineer on a Factorio screen, with the pause clock and the grader. |
-| 4 agents, one shared message board | Four agents in the one agent's place drive the same single engineer on the same screen, with the same pause clock and grader, plus a plain shared message board and a /shared folder. No roles are assigned, and no agent can see which models its teammates run. |
-
 ### Takeaway
 
-Our early tests find that when agents are on homogeneous teams, there is collapse in their coordination and less specialization. But in teams of multiple different model families coordinating together, we *do see* signs of efficiency and intelligence gains. Multi-agent teams with open-weight models typically cause even more coordination collapse. There seems to be a correlation between the lack of distillation and uniqueness across models relative to how useful they are on a team with each other. Teams mixing GPT, Claude, and Gemini models are showing signs of genuine efficiency and intelligence gains, where the output of the team is greater than each individual member, unlike homogeneous or closely distilled teams.
+Our very early tests find collective intelligence and efficiency gains of multi-agent teams against ambiguous intelligence-bounded tasks. In ambiguous situations, agents need to try out many different methods or consider various parts of a system, so having other agents to narrow the search space and review ideas seems to be of great help (if they can effectively self-organize).
 
-![Two cartoon scenes of small round agents. Left, an easy belt task: one GPT-6.2 Sol has already finished and holds a mug while its belts run, and four identical Sols, all with the same green antenna tip, hold up the same ticked sign-off card beside a tall pile of paper while the one gear on their belt sits still. Right, a hard 13-lane balancer: Sol, Astra and Neon hold up ticked cards, and Opus 5.5, the one coral antenna tip, raises a hand instead and says "One gap before I agree to stop" while items flow through the balancer.](figures/figure-12.png)
+According to the GPT-6.3 Astra results, the best method in training for this seems to be to optimize to train the most capable, generalized agents possible across the different frontier labs, and then also train them to be collaborative enough to work in multi-agent teams effectively. This will allow maximum specialization of frontier models participating in teams together, and create comparative advantages in how they boost their collective intelligence and efficiency.
 
-| Scene | What happened |
-| --- | --- |
-| Easy task, four of the same model: Weave Belts Through Narrow Strip | One GPT-6.2 Sol finished in 8 to 13 minutes. Four GPT-6.2 Sols reached the same answer in 16 minutes with about four times the output tokens. |
-| Hard task, four different models: Build Compact 13-Lane Balancer | Sol, Astra, Opus 5.5 and Neon were the only team to pass. Opus 5.5 held up sign-off ("One gap before I agree to stop") until the 76 splitters were checked. |
-
-This tracks with theories in economics around what drives comparative advantage, and we plan on doing more work to formalize these observations publicly. We encourage others to do the same, and welcome people using our open-source benchmark's tasks to study this themselves.
+We plan on doing more work to formalize these observations publicly. We encourage others to do the same, and welcome people using our open-source benchmark's tasks to study this themselves.
 
 ## 4 Benchmark Design
 
 Systems thinking, technical ingenuity, spatial reasoning, computer use, and more skills being used together in complex situations is what we've built FactorioBench to assess over forty one diverse tasks. Agents are dropped into different scenarios with broken factories, adversarial enemies, resource constraints, and other complexity levers, then asked to fix issue(s).
 
-![An agent inside a container sends shell commands such as xdotool click to a monitor running Factorio, and a screenshot of the screen travels back to the agent.](figures/figure-13.png)
+![An agent inside a container sends shell commands such as xdotool click to a monitor running Factorio, and a screenshot of the screen travels back to the agent.](figures/figure-12.png)
 
 ### Benchmark tasks and what they test
 
@@ -308,7 +319,7 @@ We used five main principles in task design:
     
 -   Deterministic Simulation Verification (DST-Style Grading)
     
-    Rather than grading scripts or reading logs, we verify the physical world state through deterministic simulation. Map editor tools, Lua console commands, and blueprint string imports are disabled so fixes must be built in-world (normal copy and paste stays enabled). When a model submits or hits the 6-hour limit, we freeze the final save and replay it deterministically in headless Factorio across unseen post-handoff load spikes, outages, or raid waves, returning a binary `0` or `1` on whether the factory holds up.
+    Rather than grading scripts or reading logs, we verify the physical world state through deterministic simulation. Map editor tools, Lua console commands, and blueprint string imports are disabled so fixes must be built in-world (normal copy and paste stays enabled). When a model submits or hits the 6-hour limit, we freeze the final save and replay it deterministically in headless Factorio across unseen post-handoff load spikes, outages, or raid waves, returning a binary 0 or 1 on whether the factory holds up.
     
 
 ## 5 Closing
@@ -317,7 +328,7 @@ The instructions and verifiers used in these tasks are relatively simple in term
 
 As agents become more autonomous, evaluating and post-training them for ambiguous decisions and multi-agent coordination will require scaling up realistic, dynamic environments rather than writing harder prompts.
 
-We have open-sourced all 41 tasks and the Harbor setup at [`olamlabs/factorio-bench`](https://github.com/olamlabs/factorio-bench). To run them yourself, you will need your own licensed copy of Factorio 2.0 (FactorioBench is an independent benchmark and is not affiliated with Wube Software).
+We have open-sourced all 41 tasks and the Harbor setup at [olamlabs/factorio-bench](https://github.com/olamlabs/factorio-bench). To run them yourself, you will need your own licensed copy of Factorio 2.0 (FactorioBench is an independent benchmark and is not affiliated with Wube Software).
 
 Olam Labs, 2026
 
@@ -344,9 +355,9 @@ Citation
     
     As described above, the tasks in this benchmark have a 6-hour wall time that most models do not hit, as the tasks are designed, even accounting for low TPS models and our step-based environment, to take 2 to 3 hours. Claude models on ‘max’ and sometimes ‘xhigh’ reasoning effort went into output token spirals at times, frequently hitting the 6-hour timeout and losing track of evaluation time (which they are told about and made aware of, and check quite well on lower reasoning efforts). Due to this, we used ‘high’ reasoning effort for Claude models. We acknowledge this may not be representative of the model's full strength, but find it fair in how most people, alongside Anthropic's docs themselves, will actually be interacting with these models.
     
--   `GPT-6.1 Terra` OpenAI API payload drops
+-   GPT-6.1 Terra OpenAI API payload drops
     
-    On FactorioBench, we could not evaluate GPT-6.1 Terra because of OpenAI API issues when doing heavy computer use. Taking many screenshots forced Codex onto stateless HTTPS, and Terra's native late `475k` compaction threshold (vs. Astra's `258k`) plus uncompressed `1.2 MB` PNGs push POST payloads to 316 to 429 MB before compaction ever triggers. This caused issues with OpenAI dropping the API connection, especially with concurrent runs.
+    On FactorioBench, we could not evaluate GPT-6.1 Terra because of OpenAI API issues when doing heavy computer use. Taking many screenshots forced Codex onto stateless HTTPS, and Terra's native late 475k compaction threshold (vs. Astra's 258k) plus uncompressed 1.2 MB PNGs push POST payloads to 316 to 429 MB before compaction ever triggers. This caused issues with OpenAI dropping the API connection, especially with concurrent runs.
     
 -   Gemini 4 Carbon throughput and concurrency limits
     
@@ -360,7 +371,6 @@ Citation
 References
 
 1.  Basile Couëtoux, Bastien Gastaldi, Guyslain Naves. [The steady-states of splitter networks](https://arxiv.org/abs/2404.05472). arXiv:2404.05472, 2024. Figure 7 is reproduced in the intro under CC BY-NC-SA 4.0.
-2.  Jack Hopkins, Mart Bakler, Akbir Khan. [Factorio Learning Environment](https://arxiv.org/abs/2503.09617). arXiv:2503.09617, 2025.
 
 Credits and notices
 
