@@ -49,11 +49,11 @@ Models are also put in their native first-party harnesses (Codex, Claude Code, A
 
 Due to this design, models end up coming up with emergent, creative technical solutions like:
 
--   Gemini 4 Neon and Claude Opus 5.5 both found an obscure discrete math paper to solve a 13-belt problem
+-   Gemini 4 Neon and Claude Opus 5.5 both pulled a discrete math paper from arXiv to optimize conveyor belts
     
     The task drops agents into an obstacle-filled world with 13 conveyor belts coming in and 13 going out. It asks them to split the 13 belts’ incoming flow evenly across all 13 exits without jamming using only dumb 50/50 switches, which is designed to be incredibly hard to mathematically optimize due to many obstacles in between and a diversity in incoming load to balance.
     
-    Opus 5.5 and Neon both independently found the same obscure discrete math paper, arXiv:2404.05472 (*“The steady-states of splitter networks”*) 1. They both built custom simulators to adapt the paper to Factorio, then laid down their own ~1,500-piece solutions that passed after rigorously checking and simulating various conveyor belt layouts using the paper’s learnings.
+    Opus 5.5 and Neon both independently found the same discrete math paper on Factorio, arXiv:2404.05472 (*“The steady-states of splitter networks”*) 1. They both built custom simulators to adapt the paper to their world, then laid down their own ~1,500-piece solutions that passed after rigorously checking and simulating various conveyor belt layouts using the paper’s learnings.
     
     ![Figure 7 of arXiv:2404.05472: a Beneš network of order 4, sixteen inputs crossing through splitter stages to sixteen outputs.](https://assets.olamlabs.ai/platform-assets/olam/releases/factorio-bench/proofs/intro-1/arxiv-2404.05472-figure-7.5312651eda0d.webp) ![Gemini 4 Neon's screenshot of its finished balancer: columns of express splitters joined by belts and underground belts.](https://assets.olamlabs.ai/platform-assets/olam/releases/factorio-bench/proofs/intro-1/neon-balancer-built-tall.5a4254f20906.webp)
     
@@ -328,7 +328,9 @@ The instructions and verifiers used in these tasks are relatively simple in term
 
 As agents become more autonomous, evaluating and post-training them for ambiguous decisions and multi-agent coordination will require scaling up realistic, dynamic environments rather than writing harder prompts.
 
-We have open-sourced all 41 tasks and the Harbor setup at [olamlabs/factorio-bench](https://github.com/olamlabs/factorio-bench). To run them yourself, you will need your own licensed copy of Factorio 2.0 (FactorioBench is an independent benchmark and is not affiliated with Wube Software).
+We have open sourced the entire benchmark for others to access here: [olamlabs/factorio-bench](https://github.com/olamlabs/factorio-bench).
+
+The Olam Labs team would also like to thank [Factorio Learning Environment](https://arxiv.org/abs/2503.09617) (Jack Hopkins, Mart Bakler, and Akbir Khan)2 for being a paper we thoroughly enjoy. It was a part of our brainstorm sessions when thinking about how to design a benchmark that can evaluate modern agents on their capabilities.
 
 Olam Labs, 2026
 
@@ -371,6 +373,7 @@ Citation
 References
 
 1.  Basile Couëtoux, Bastien Gastaldi, Guyslain Naves. [The steady-states of splitter networks](https://arxiv.org/abs/2404.05472). arXiv:2404.05472, 2024. Figure 7 is reproduced in the intro under CC BY-NC-SA 4.0.
+2.  Jack Hopkins, Mart Bakler, Akbir Khan. [Factorio Learning Environment](https://arxiv.org/abs/2503.09617). arXiv:2503.09617, 2025.
 
 Credits and notices
 
