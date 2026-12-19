@@ -21,6 +21,7 @@ Olam Labs, 2026-12-14. Canonical version: <https://olamlabs.ai/research/factorio
 | Gemini 4 Neon | xhigh | 36.6% | ±3.9 |
 | GPT-6.2 Sol | xhigh | 33.8% | ±2.4 |
 | Claude Opus 5.5 | high | 25.6% | ±3.2 |
+| Gemini Helium | xhigh | 24.4% | ±3.4 |
 | Gemini 4 Hydrogen | xhigh | 18.5% | ±2.1 |
 | Claude Sonnet 5.5 | high | 7.3% | ±2.4 |
 | MiniMax M4 | high | 4.9% | ±1.7 |
@@ -86,12 +87,13 @@ Due to this design, models end up coming up with emergent, creative technical so
 | Gemini 4 Neon | 43% | 79% | 30% | 42% | 9% |
 | GPT-6.2 Sol | 36% | 50% | 32% | 42% | 19% |
 | Claude Opus 5.5 | 36% | 64% | 20% | 17% | 5% |
+| Gemini Helium | 43% | 43% | 10% | 42% | 5% |
 | Gemini 4 Hydrogen | 21% | 43% | 5% | 33% | 5% |
 | Claude Sonnet 5.5 | 7% | 29% | 0% | 0% | 5% |
 
 Also, plotting scores against cost and time to completion (per task) shows model efficiency:
 
-![Pass rate on FactorioBench's 41 tasks against the average cost of one run and against the median working time of one run, for the 8 models that ran every task twice. Cost falls and time falls from left to right. Faint lines from zero mark $50, $100 and $200 per task passed; runs stop at 6 hours.](figures/figure-04.png)
+![Pass rate on FactorioBench's 41 tasks against the average cost of one run and against the median working time of one run, for the 9 models that ran every task twice. Cost falls and time falls from left to right. Faint lines from zero mark $50, $100 and $200 per task passed; runs stop at 6 hours.](figures/figure-04.png)
 
 | Model | Pass rate | Runs | Average cost of one run (one attempt at one task) | Cost per task passed | Median working time of one run |
 | --- | --- | --- | --- | --- | --- |
@@ -101,6 +103,7 @@ Also, plotting scores against cost and time to completion (per task) shows model
 | Gemini 4 Neon | 36.6% | 82 | $38.06 | $104.04 | 3.0 h |
 | GPT-6.2 Sol | 33.8% | 80 | $10.10 | $29.93 | 1.2 h |
 | Claude Opus 5.5 | 25.6% | 82 | $50.03 | $195.36 | 2.3 h |
+| Gemini Helium | 24.4% | 82 | $20.38 | $83.55 | 2.4 h |
 | Gemini 4 Hydrogen | 18.5% | 81 | $24.61 | $132.87 | 5.2 h |
 | Claude Sonnet 5.5 | 7.3% | 82 | $24.17 | $330.32 | 2.6 h |
 
