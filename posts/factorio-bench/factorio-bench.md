@@ -24,6 +24,7 @@ Olam Labs, 2026-12-14. Canonical version: <https://olamlabs.ai/research/factorio
 | Gemini 4 Hydrogen | xhigh | 18.5% | ±2.1 |
 | Claude Sonnet 5.5 | high | 7.3% | ±2.4 |
 | MiniMax M4 | high | 4.9% | ±1.7 |
+| Kimi K3.1 Pro | max | 4.9% | ±1.7 |
 | Claude Haiku 5.5 | high | 2.4% | ±1.2 |
 | Qwen4-Max | high | 2.4% | ±1.2 |
 | DeepSeek v4.1 Flash (1214) | high | 2.4% | ±1.2 |
@@ -31,13 +32,12 @@ Olam Labs, 2026-12-14. Canonical version: <https://olamlabs.ai/research/factorio
 | Grok 4.7 |  | 0% |  |
 | GLM-5.4 |  | 0% |  |
 | Inkling-2-Small |  | 0% |  |
-| Kimi K3.1 Pro |  | 0% |  |
 
 There tends to be a concentration of elite engineers and technical thinkers who excel at high level Factorio skills. Being both players and fans of Factorio at Olam Labs, we asked ourselves which models had the valuable traits needed to succeed in Factorio, and how we could assess it. We also ran early experiments on teams of agents tackling the benchmark's Factorio tasks and share how team composition and task type affect multi-agent coordination.
 
 FactorioBench assesses models across 41 Factorio worlds, each with its own broken factory containing different problems across circuitry, bug fixing, computer use, adversarial pressure, system design, and more. Models run behind a pause-while-thinking proxy (the game only advances when they send an action) so *model speed and real-time bottlenecks do not impact in-game time*.
 
-Models are also put in their native first-party harnesses (Codex, Claude Code, Antigravity CLI) using Harbor, inside a standard Linux container. They play the game through normal Linux computer use (xdotool and scrot) - *there is no custom tooling or harness advantage given to the models* relative to how they would operate in the real world.
+Models are also put in their native first-party harnesses (Codex, Claude Code, Antigravity CLI, Kimi Code) using Harbor, inside a standard Linux container. They play the game through normal Linux computer use (xdotool and scrot) - *there is no custom tooling or harness advantage given to the models* relative to how they would operate in the real world.
 
 ![Three small round agents, tagged Codex with GPT-6.2 Astra, Antigravity with Gemini 4 Neon and Claude Code with Claude Fable 5.2, stand at the foot of a huge tilted slab of dense Factorio factory, a real screenshot from a FactorioBench rollout that runs off past the edges of the picture. A signpost pointing at the world reads "Go fix this world!" and all three cry, each in its own way, sharing one speech bubble that says "it’s hard :(".](figures/figure-02.png)
 
@@ -219,7 +219,7 @@ Many of the types of failure modes seen when models attempt this benchmark are t
     
 4.  Knowing the solution, failing execution
     
-    Agents need to interact with the game using standard Linux computer-use tooling. This in and of itself is not difficult for frontier models, and most clear the bar for spatial reasoning. Past basic Linux computer-use skills, the difficulty in tasks typically shifts to the actual technical problems inside the Factorio world. Despite this, models that are weak at generalized Linux computer use and spatial reasoning struggle to complete tasks. Often, our QA systems found that models were directionally correct in the solutions they wanted to explore, but lacked the execution skills to build them. Open-weight and smaller models like Kimi K3.1 Pro, GLM-5.4, DeepSeek v4.1 Flash, and Inkling-2-Small suffered the most from this.
+    Agents need to interact with the game using standard Linux computer-use tooling. This in and of itself is not difficult for frontier models, and most clear the bar for spatial reasoning. Past basic Linux computer-use skills, the difficulty in tasks typically shifts to the actual technical problems inside the Factorio world. Despite this, models that are weak at generalized Linux computer use and spatial reasoning struggle to complete tasks. Often, our QA systems found that models were directionally correct in the solutions they wanted to explore, but lacked the execution skills to build them. Open-weight and smaller models like GLM-5.4, DeepSeek v4.1 Flash, and Inkling-2-Small suffered the most from this.
     
     Inkling-2-Small Weave Belts Through Narrow Strip
     
