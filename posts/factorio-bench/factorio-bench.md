@@ -17,7 +17,9 @@ Olam Labs, 2026-12-14. Canonical version: <https://olamlabs.ai/research/factorio
 | --- | --- | --- | --- |
 | GPT-6.3 Astra | max | 79.3% | ±3.2 |
 | GPT-6.2 Astra | max | 58.5% | ±3.9 |
+| Claude Opus 5.6 | xhigh | 54.9% | ±3.7 |
 | Claude Fable 5.2 | high | 45.1% | ±3.7 |
+| Claude Sonnet 5.6 | xhigh | 41.5% | ±3 |
 | Gemini 4 Neon | xhigh | 36.6% | ±3.9 |
 | GPT-6.2 Sol | xhigh | 33.8% | ±2.4 |
 | Claude Opus 5.5 | high | 25.6% | ±3.2 |
@@ -83,7 +85,9 @@ Due to this design, models end up coming up with emergent, creative technical so
 | --- | --- | --- | --- | --- | --- |
 | GPT-6.3 Astra | 57% | 100% | 85% | 83% | 73% |
 | GPT-6.2 Astra | 43% | 86% | 60% | 58% | 50% |
+| Claude Opus 5.6 | 57% | 93% | 45% | 50% | 41% |
 | Claude Fable 5.2 | 79% | 71% | 40% | 50% | 9% |
+| Claude Sonnet 5.6 | 50% | 71% | 50% | 33% | 14% |
 | Gemini 4 Neon | 43% | 79% | 30% | 42% | 9% |
 | GPT-6.2 Sol | 36% | 50% | 32% | 42% | 19% |
 | Claude Opus 5.5 | 36% | 64% | 20% | 17% | 5% |
@@ -93,13 +97,15 @@ Due to this design, models end up coming up with emergent, creative technical so
 
 Also, plotting scores against cost and time to completion (per task) shows model efficiency:
 
-![Pass rate on FactorioBench's 41 tasks against the average cost of one run and against the median working time of one run, for the 9 models that ran every task twice. Cost falls and time falls from left to right. Faint lines from zero mark $50, $100 and $200 per task passed; runs stop at 6 hours.](figures/figure-04.png)
+![Pass rate on FactorioBench's 41 tasks against the average cost of one run and against the median working time of one run, for the 11 models that ran every task twice. Cost falls and time falls from left to right. Faint lines from zero mark $50, $100 and $200 per task passed; runs stop at 6 hours.](figures/figure-04.png)
 
 | Model | Pass rate | Runs | Average cost of one run (one attempt at one task) | Cost per task passed | Median working time of one run |
 | --- | --- | --- | --- | --- | --- |
 | GPT-6.3 Astra | 79.3% | 82 | $33.27 | $41.97 | 1.8 h |
 | GPT-6.2 Astra | 58.5% | 82 | $25.52 | $43.60 | 1.7 h |
+| Claude Opus 5.6 | 54.9% | 81 | $20.73 | $37.32 | 1.3 h |
 | Claude Fable 5.2 | 45.1% | 82 | $59.06 | $130.88 | 2.8 h |
+| Claude Sonnet 5.6 | 41.5% | 81 | $23.50 | $55.97 | 3.3 h |
 | Gemini 4 Neon | 36.6% | 82 | $38.06 | $104.04 | 3.0 h |
 | GPT-6.2 Sol | 33.8% | 80 | $10.10 | $29.93 | 1.2 h |
 | Claude Opus 5.5 | 25.6% | 82 | $50.03 | $195.36 | 2.3 h |
